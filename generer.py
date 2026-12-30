@@ -3,23 +3,26 @@
   python3 generer.py                      variation automatique (différente des précédentes)
   python3 generer.py '{"shape":6,...}'    réglages imposés
 Écrit sortie/short.mp4, sortie/apercu.png et sortie/infos.json. Besoin : google-chrome, playwright, ffmpeg."""
-import asyncio, base64, json, pathlib, random, subprocess, sys
+import asyncio, base64, colorsys, json, pathlib, random, subprocess, sys
 from playwright.async_api import async_playwright
 ICI = pathlib.Path(__file__).resolve().parent; SORTIE = ICI / 'sortie'; SORTIE.mkdir(exist_ok=True)
 JOURNAL = ICI / 'journal.json'
 FORMES = {3: 'triangle', 4: 'square', 5: 'pentagon', 6: 'hexagon', 8: 'octagon', 0: 'circle'}
-COULEURS = ['#1a78ff', '#ff2f55', '#7b4dff', '#00b894', '#ff5a1f', '#e02fd0', '#12b5e5', '#ffc400']
+# Une couleur de départ par ligne : le moteur calcule l'opposée. 6 paires bien distinctes, chacune dans les deux sens.
+PAIRES = [('#ff2f3d', '#1fe0e0'), ('#1a78ff', '#ff8f1a'), ('#ffd91a', '#3a4dff'), ('#8ee01a', '#8a3dff'), ('#1fd65a', '#f02fb4'), ('#12d9a0', '#ff2f78')]
+
+def teinte(c):
+    return colorsys.rgb_to_hls(*(int(c[i:i + 2], 16) / 255 for i in (1, 3, 5)))[0] * 360 % 180   # une couleur et son opposée ont la même valeur
 
 def variation():
-    vus = json.loads(JOURNAL.read_text()) if JOURNAL.exists() else []
-    r = random.SystemRandom(); recents = [v.get('reglages', {}) for v in vus[-4:]]
-    formes = [f for f in (0, 4, 5, 6, 8) if f not in [v.get('shape') for v in recents[-2:]]]
-    teintes = [c for c in COULEURS if c not in [v.get('c1') for v in recents]]
-    per = r.choice([1.2, 1.35, 1.5, 1.65]); forme = r.choice(formes)
-    return dict(v=3, shape=forme, c1=r.choice(teintes), per=per, claps=round(r.uniform(20, 26) / per),
-                kids=r.choice([3, 3, 4]), bat=r.choice([190, 210, 230]) if forme != 4 else 200, speed=r.choice([160, 190, 210]),
-                drag=r.choice([1.1, 1.3]), grav=r.choice([0, 0, 0, 150]), turn=r.choice([-.62, .62, .8]), pitch=r.choice([-3, 0, 2]),
-                halo=r.choice([50, 65]), trail=r.choice([40, 60]), seed=r.randrange(10**6))
+    """Seules la forme et la couleur changent d'une vidéo à l'autre (demande du propriétaire). Tout le reste garde les réglages
+    de départ du moteur ; « seed » n'est pas un réglage, c'est seulement le tirage du mouvement des billes."""
+    vus = json.loads(JOURNAL.read_text()) if JOURNAL.exists() else []; r = random.SystemRandom()
+    recents = [v.get('reglages', {}) for v in vus]
+    formes = [f for f in FORMES if f not in [v.get('shape') for v in recents[-4:]]]
+    def proche(c, d): e = abs(teinte(c) - teinte(d)); return min(e, 180 - e) < 14
+    paires = [p for p in PAIRES if not any(v.get('c1') and proche(p[0], v['c1']) for v in recents[-3:])]
+    return dict(v=3, shape=r.choice(formes), c1=r.choice(r.choice(paires)), seed=r.randrange(10**6))
 
 async def rendre(reglages):
     src = (ICI / 'moteur/index.html').read_text()
@@ -51,7 +54,7 @@ def main():
     impose = next((a for a in sys.argv[1:] if a.startswith('{')), None)
     for essai in range(6):
         reglages, info = asyncio.run(rendre(json.loads(impose) if impose else variation()))
-        if impose or (info['n'] >= 900 and 15 <= info['T'] <= 40): break
+        if impose or (info['n'] >= 1200 and 15 <= info['T'] <= 40): break
         print('variation trop pauvre, nouvel essai', info)
     else: raise SystemExit('Aucune variation correcte')
     mp4 = SORTIE / 'short.mp4'
