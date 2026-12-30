@@ -31,6 +31,7 @@ async def rendre(reglages):
         async def route(r):
             u = r.request.url
             if u == 'http://127.0.0.1:8123/': await r.fulfill(body=src, content_type='text/html')
+            elif u == 'http://127.0.0.1:8123/sable.mp3': await r.fulfill(body=(ICI / 'moteur/sable.mp3').read_bytes(), content_type='audio/mpeg')
             elif 'mp4-muxer' in u: await r.fulfill(body=mux, content_type='text/javascript')
             else: await r.abort()
         await pg.route('**/*', route); await pg.goto('http://127.0.0.1:8123/'); await pg.wait_for_timeout(500)
