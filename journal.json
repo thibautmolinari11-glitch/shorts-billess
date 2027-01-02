@@ -278,5 +278,6 @@
    "seed": 890769,
    "v": 3
   }
- }
+ },
+ {"date": "2027-01-02T01:14:33Z", "id": "lEWTje1eFCQ", "tiktok": "https://tiktok.com/@aker_satisfationary/video/7726011624837975335", "instagram": "https://www.instagram.com/reel/DhrKq8ThBLP/", "titre": "Flatten A Ball And It Makes 3 More. Can You Spot The Breaking Point? 🔥 #satisfying #simulation", "visibilite": "public", "forme": "triangle", "billes": 1483, "reglages": {"shape": 3, "claps": 17, "per": 1.5, "cap": 2300, "kids": 3, "r0": 25, "rmin": 6.4, "bat": 210, "turn": 0.62, "speed": 190, "drag": 1.3, "bounce": 60, "grav": 0, "stiff": 100, "push": 100, "c1": "#ffd91a", "band1": "#9eadd1", "band2": "#ff2a1c", "paddle": "#dbe0f0", "bg": "#050509", "halo": 50, "kin": 100, "red": 100, "trail": 50, "c2": "#1a40ff", "vMusic": 45, "vClap": 50, "vSand": 20, "vBoom": 50, "pitch": 0, "seed": 865931, "v": 3}}
 ]
